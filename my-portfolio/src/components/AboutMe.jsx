@@ -1,168 +1,148 @@
-import React from "react";
+import { Section, SectionHeader, Label, sectionTitle } from "./helpers";
 
-export default function AboutMe() {
+export default function AboutMe({ dark }) {
+  const stats = [
+    { num: "2+", label: "Years Experience" },
+    { num: "10+", label: "Projects Shipped" },
+    { num: "4", label: "Core Frameworks" },
+    { num: "100%", label: "Client Focus" },
+  ];
+
+  const skills = [
+    { cat: "Frontend", items: ["React.js", "Angular", "Vue 2 & 3", "JavaScript (ES6+)", "HTML5 / CSS3"] },
+    { cat: "Backend", items: ["Laravel (PHP)", "ASP.NET Core (C#)", "REST APIs", "Auth & Security"] },
+    { cat: "Database", items: ["MySQL", "SQL Server", "phpMyAdmin", "Schema Design"] },
+    { cat: "Tools", items: ["Git & GitHub", "Third-party APIs", "CRM Integrations", "Payment Gateways"] },
+  ];
+
   return (
-    <>
-      <div className="small about-color text-center col-12" id="about">
-        ABOUT ME
-      </div>
-      <div>
-        <section className="py-5">
-          <div className="container">
-            <h3 className="display-6 fw-bold mb-3">Who am I?</h3>
-            <h6 className="text-primary fw-semibold mb-4">
-              I'm Oroub, Full-Stack Developer
-            </h6>
-
-            <p className="mb-4  responsive-text">
-              I’m a <strong>Full-Stack Web Developer</strong> with hands-on
-              experience in <strong>Laravel</strong>,{" "}
-              <strong>ASP.NET Core</strong>, <strong>React.js</strong>, and{" "}
-              <strong>Angular</strong>. I build scalable applications — from
-              powerful back-ends to sleek front-ends.
-            </p>
-
-        <div className="p-4 rounded shadow-sm mb-4 card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.35)', color: '#333' }}>
-  <h5 className="h5 fw-semibold mb-3" >
-    💼 What I Bring to the Table
-  </h5>
-  <ul className="list-unstyled" style={{ color: '#444' }}>
-    <li><strong>Backend Development:</strong> Laravel (PHP) & ASP.NET Core (C#)</li>
-    <li><strong>Frontend Development:</strong> React.js & Angular</li>
-    <li><strong>Database Architecture:</strong> MySQL and SQL Server</li>
-    <li><strong>Third-Party Integration:</strong> CRMs, chat, analytics, payments</li>
-    <li><strong>End-to-End Workflow:</strong> From planning to deployment</li>
-  </ul>
-</div>
-
-<div className="p-4 rounded shadow-sm mb-4 card" style={{ backgroundColor: 'rgba(255, 255, 255, 0.35)', color: '#333' }}>
-  <h5 className="h5 fw-semibold mb-3" >
-    🚀 Why Clients Trust Me
-  </h5>
-  <ul className="list-unstyled" style={{ color: '#444' }}>
-    <li><strong>Ownership & Accountability:</strong> Every project gets my full attention</li>
-    <li><strong>Clear Communication:</strong> Fast responses, no confusion</li>
-    <li><strong>On-Time Delivery:</strong> I stick to deadlines and get things done</li>
-    <li><strong>Problem-Solver:</strong> I turn challenges into solutions</li>
-    <li><strong>Long-Term Thinking:</strong> Code that scales and lasts</li>
-  </ul>
-</div>
-
-          </div>
-        </section>
+    <Section id="about">
+      <SectionHeader label="About Me" dark={dark}>
+        The developer behind
         <br />
-        <div className="connect">
-          <ul className="connect-list">
-            <li className="nav-item connect-with-me">CONNECT WITH ME</li>
+        <span style={{ color: "#7c5cbf" }}>the code</span>
+      </SectionHeader>
 
-            <li className="nav-item">
-              <a
-                target="_blank"
-                href="https://www.linkedin.com/in/oroub-ajarmeh-86493a233?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_app"
+      <p
+        style={{
+          fontFamily: "'DM Sans', sans-serif",
+          fontSize: "clamp(.95rem, 2vw, 1.1rem)",
+          color: dark ? "rgba(255,255,255,.65)" : "#444",
+          lineHeight: 1.8,
+          maxWidth: "620px",
+          marginBottom: "clamp(2rem, 5vw, 3.5rem)",
+        }}
+      >
+        I'm a full-stack developer with 2 years of professional experience
+        building web applications end-to-end. I care deeply about writing clean,
+        maintainable code and delivering products that actually work — on time,
+        every time. As a new freelancer, I bring the energy and ownership of
+        someone who{" "}
+        <strong style={{ color: dark ? "#f8f8ff" : "#0a0a12" }}>
+          treats every project like it's my own startup.
+        </strong>
+      </p>
+
+      {/* Stats — 2 cols on mobile, 4 on desktop */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(2, 1fr)",
+          gap: "1px",
+          background: dark ? "rgba(255,255,255,.07)" : "#dddae8",
+          borderRadius: "16px",
+          overflow: "hidden",
+          border: `1px solid ${dark ? "rgba(255,255,255,.07)" : "#dddae8"}`,
+          marginBottom: "clamp(2rem, 5vw, 3.5rem)",
+        }}
+      >
+        <style>{`@media(min-width:600px){.stats-inner{grid-template-columns:repeat(4,1fr)!important}}`}</style>
+        {stats.map((s) => (
+          <div
+            key={s.label}
+            style={{
+              background: dark ? "rgba(12,12,22,.95)" : "rgba(255,255,255,.9)",
+              padding: "clamp(1.25rem, 3vw, 2rem) 1rem",
+              textAlign: "center",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'Playfair Display', serif",
+                fontSize: "clamp(1.7rem, 4vw, 2.2rem)",
+                fontWeight: 700,
+                color: "#7c5cbf",
+                lineHeight: 1,
+                marginBottom: "6px",
+              }}
+            >
+              {s.num}
+            </div>
+            <div
+              style={{
+                fontFamily: "'DM Sans', sans-serif",
+                fontSize: ".75rem",
+                color: dark ? "rgba(255,255,255,.4)" : "#666",
+                textTransform: "uppercase",
+                letterSpacing: ".1em",
+              }}
+            >
+              {s.label}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Skills grid */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
+          gap: "1rem",
+        }}
+      >
+        {skills.map((sk) => (
+          <div
+            key={sk.cat}
+            style={{
+              padding: "1.25rem 1.25rem 1rem",
+              borderRadius: "14px",
+              border: `1px solid ${dark ? "rgba(255,255,255,.07)" : "#e2e0ec"}`,
+              background: dark ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.75)",
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'DM Mono', monospace",
+                fontSize: ".7rem",
+                color: "#9d7fe3",
+                textTransform: "uppercase",
+                letterSpacing: ".14em",
+                marginBottom: ".9rem",
+                fontWeight: 500,
+              }}
+            >
+              {sk.cat}
+            </div>
+            {sk.items.map((it, i) => (
+              <div
+                key={it}
+                style={{
+                  fontFamily: "'DM Sans', sans-serif",
+                  fontSize: ".9rem",
+                  color: dark ? "rgba(255,255,255,.72)" : "#333",
+                  padding: "6px 0",
+                  borderBottom: i < sk.items.length - 1
+                    ? `1px solid ${dark ? "rgba(255,255,255,.05)" : "rgba(0,0,0,.05)"}`
+                    : "none",
+                }}
               >
-                <img
-                  src="images/linkedin.png"
-                  alt="linkedin"
-                  className="img-hero"
-                />
-              </a>
-            </li>
-            <li className="nav-item">
-              <a href="https://github.com/ajarmeh-oroub" target="blank">
-                <img
-                  src="images/github.webp"
-                  alt="github"
-                  className="img-hero"
-                />
-              </a>
-            </li>
-          </ul>
-        </div>
-        <br />
-        <br /> <br />
-        <br />
-      </div>
-
-      <div className="circle-container">
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        {/* <div className="circle" />
-      <div className="circle" /> */}
-      </div>
-      <div className="">
-        <h5 className="lang-title">Crafted designs for</h5>
-        <div className="lang">
-          <div>
-            <img
-              src="images/laravel.svg"
-              alt="laravel"
-              className="img-lang"
-            />
+                {it}
+              </div>
+            ))}
           </div>
-          <div>
-            <img src="images/php.png" alt="php" className="img-lang" />
-          </div>
-          <div>
-            <img src="images/physics.png" alt="react" className="img-lang" />
-          </div>
-          <div>
-            <img
-              src="images/angular.png"
-              alt="angular"
-              className="img-lang"
-            />
-          </div>
-          <div>
-            <img src="images/js.png" alt="JS" className="img-lang" />
-          </div>
-          <br />
-          <br /> <br />
-          <br />
-        </div>
+        ))}
       </div>
-      <div className="circle-container">
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        <div className="circle" />
-        {/* <div className="circle" />
-      <div className="circle" /> */}
-      </div>
-      <div className="what-titles">
-        <div className="small about-color">
-          SERVICES <br />
-        </div>
-        <h3>
-          {" "}
-          Here is What I Can Offer <br />
-        </h3>
-        <br />
-        <p className="small">
-          These are the quality services that i can offer <br />{" "}
-        </p>
-      </div>
-    </>
+    </Section>
   );
 }

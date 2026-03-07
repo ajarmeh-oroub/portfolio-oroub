@@ -1,197 +1,99 @@
 import { useState } from "react";
 import emailjs from "emailjs-com";
-import Swal from "sweetalert2"; // Import SweetAlert
+import { Section, SectionHeader, Field } from "./helpers";
+import useMediaQuery from "../customhooks/useMediaQuery";
 
-export default function Contact() {
-  const [captchaValue, setCaptchaValue] = useState("");
-  const [email, setEmail] = useState("");
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+export default function Contact({ dark }) {
+  const [form, setForm] = useState({ name: "", email: "", budget: "", message: "" });
+  const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
+  const isMobile = useMediaQuery("(max-width: 600px)");
 
-  // Handle CAPTCHA change
-  const handleCaptchaChange = (value) => {
-    setCaptchaValue(value);
-  };
-
-  // Handle form submission
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    // Email format validation
     const emailPattern = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,4}$/;
-    if (!email.match(emailPattern)) {
-      setError("Please enter a valid email address.");
-      return;
-    }
-
-    // Check if CAPTCHA is completed (you can enable it when required)
-    // if (!captchaValue) {
-    //   setError('Please complete the CAPTCHA.');
-    //   return;
-    // }
-
-    // Clear any previous errors
+    if (!form.email.match(emailPattern)) { setError("Please enter a valid email address."); return; }
     setError("");
+    setStatus("sending");
 
-    // EmailJS send call
-    const templateParams = {
-      name: name,
-      email: email,
-      message: message,
-    };
-
-    emailjs
-      .send(
-        "service_or66nvs",
-        "template_byn78oh",
-        {
-          name,
-          email,
-          message,
-        },
-        "-rJ_ERf_0tM3hodn8"
-      )
-      .then(
-        (response) => {
-          console.log("Message sent successfully", response);
-          // Clear the form after successful submission
-          setName("");
-          setEmail("");
-          setMessage("");
-          setCaptchaValue("");
-          // Show SweetAlert success message
-          Swal.fire({
-            title: "Success!",
-            text: "Your message has been sent successfully!",
-            icon: "success",
-            confirmButtonText: "Okay",
-          });
-        },
-        (error) => {
-          console.error("Error sending message", error);
-          // Show SweetAlert error message
-          Swal.fire({
-            title: "Error!",
-            text: "Something went wrong. Please try again later.",
-            icon: "error",
-            confirmButtonText: "Okay",
-          });
-        }
-      );
+    emailjs.send("service_or66nvs", "template_byn78oh", {
+      name: form.name, email: form.email,
+      message: `Budget: ${form.budget}\n\n${form.message}`,
+    }, "-rJ_ERf_0tM3hodn8")
+      .then(() => { setStatus("sent"); setForm({ name: "", email: "", budget: "", message: "" }); })
+      .catch(() => setStatus("error"));
   };
 
   return (
-    <div
-      className="contact-me container col-lg-12"
-      id="connect"
-      style={{ padding: "20px", borderRadius: "8px" }}
-    >
-      <div className="row">
-        <div className="col-lg-12 col-md-7 mb-4">
-          <div
-            className="small about-color"
-            id="about"
-            style={{
-              fontWeight: "bold",
-              marginBottom: "10px",
-              color: "#A16FEC",
-            }}
-          >
-            CONTACT
-          </div>
-          <h2
-            style={{ fontSize: "1.8rem", color: "#333", marginBottom: "20px" }}
-          >
-            Getting In Touch With Me
-          </h2>
-          <p style={{ color: "#555", lineHeight: "1.6" }}>
-            Thank you for visiting my website! I am happy to help answer any
-            questions you may have. Please fill out the form below and I will
-            get back to you as soon as possible.
-          </p>
-          {error && <p style={{ color: "red", fontSize: "1rem" }}>{error}</p>}
-          <form
-            className="frm"
-            onSubmit={handleSubmit}
-            style={{ marginTop: "20px" }}
-          >
-            <div className="contact-info">
-              <div className="row mb-3">
-                <div className="col-lg-6 col-md-12 mb-3">
-                  <label className="form-label" style={{ color: "#333" }}>
-                    Name:
-                  </label>
-                  <input
-                    type="text"
-                    className="form-control"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    required
-                  />
-                </div>
+    <Section id="contact" >
+      <SectionHeader label="Contact" dark={dark}>
+        Let's build something
+        <br />
+        <span style={{ color: "#7c5cbf" }}>great together</span>
+      </SectionHeader>
 
-                <div className="col-lg-6 col-md-12 mb-3">
-                  <label className="form-label" style={{ color: "#333" }}>
-                    Email:
-                  </label>
-                  <input
-                    type="email"
-                    className="form-control"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
+      <p style={{ fontFamily: "'DM Sans', sans-serif", fontSize: "clamp(.95rem, 2vw, 1.05rem)", color: dark ? "rgba(255,255,255,.6)" : "#444", lineHeight: 1.75, marginBottom: "clamp(1.5rem, 4vw, 2.5rem)" }}>
+        Got a project in mind? Whether it's a full web app, an API integration,
+        or you just want to explore what's possible — I'd love to hear from you.
+      </p>
 
-              <div className="mb-3">
-                <textarea
-                  placeholder="Write your message here..."
-                  className="form-control"
-                  style={{ height: "150px" }}
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                  required
-                />
-              </div>
-            </div>
-
-            {/* Google reCAPTCHA */}
-            {/* <div className="captcha mb-3">
-    <ReCAPTCHA sitekey="YOUR_SITE_KEY" onChange={handleCaptchaChange} />
-  </div> */}
-
-            <button
-              type="submit"
-              className="btn btn-primary"
-              style={{ backgroundColor: "#A16FEC", color: "#fff" }}
-            >
-              Send Message
-            </button>
-          </form>
+      {status === "sent" ? (
+        <div style={{ padding: "3rem 2rem", borderRadius: "16px", border: "1px solid rgba(74,222,128,.3)", background: "rgba(74,222,128,.05)", textAlign: "center" }}>
+          <div style={{ fontSize: "2.5rem", marginBottom: ".75rem" }}>✅</div>
+          <h3 style={{ color: dark ? "#f8f8ff" : "#0a0a12", marginBottom: ".4rem", fontFamily: "'Playfair Display', serif", fontWeight: 600, fontSize: "1.3rem" }}>Message sent!</h3>
+          <p style={{ color: dark ? "rgba(255,255,255,.52)" : "#555", fontFamily: "'DM Sans', sans-serif", fontSize: ".92rem" }}>I'll get back to you within 24 hours.</p>
+          <button onClick={() => setStatus(null)} style={{ marginTop: "1rem", background: "none", border: "none", color: "#7c5cbf", cursor: "pointer", fontWeight: 600, fontFamily: "'DM Sans', sans-serif" }}>
+            Send another →
+          </button>
         </div>
-        {/* <div className="col-lg-4 col-md-5">
-          <div className="h-100 d-flex flex-column align-items-center justify-content-center" style={{ padding: '20px', borderRadius: '8px', boxShadow: '0 4px 6px rgba(0, 0, 0, 0.1)' }}>
-            <h4>Contact Information</h4>
-            <p style={{ fontSize: '1rem', color: '#777', marginTop: '20px', textAlign: 'center' }}>
-              Feel free to reach out to me for any inquiries or questions.
-            </p>
-            <p style={{ display: 'flex', alignItems: 'center', marginBottom: '10px' }}>
-              <span style={{ width: '30px', height: '30px', backgroundColor: '#A16FEC', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '10px' }}>
-                <i className="fas fa-phone-alt" style={{ color: '#fff' }}></i>
-              </span>
-              +962790647508
-            </p>
-            <p style={{ display: 'flex', alignItems: 'center' }}>
-              <span style={{ width: '30px', height: '30px', backgroundColor: '#A16FEC', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', marginRight: '10px' }}>
-                <i className="fas fa-envelope" style={{ color: '#fff' }}></i>
-              </span>
-              ajarmehoroub12@gmail.com
-            </p>
+      ) : (
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "1fr 1fr", gap: "1.1rem" }}>
+            <Field label="Your Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} placeholder="Jane Smith" dark={dark} required />
+            <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} placeholder="jane@company.com" dark={dark} required />
           </div>
-        </div> */}
+          <Field label="Tell me about your project" value={form.message} onChange={(v) => setForm({ ...form, message: v })} placeholder="What are you building? What problem does it solve?" dark={dark} multiline required />
+
+          {error && <p style={{ color: "#f87171", fontFamily: "'DM Sans', sans-serif", fontSize: ".86rem", margin: 0 }}>{error}</p>}
+          {status === "error" && <p style={{ color: "#f87171", fontFamily: "'DM Sans', sans-serif", fontSize: ".86rem", margin: 0 }}>Something went wrong. Please try again.</p>}
+
+          <button
+            type="submit"
+            disabled={status === "sending"}
+            style={{
+              fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: "1rem",
+              padding: "15px 32px", borderRadius: "10px", border: "none",
+              cursor: status === "sending" ? "not-allowed" : "pointer",
+              background: status === "sending" ? "rgba(124,92,191,.4)" : "linear-gradient(135deg,#7c5cbf,#a47ee8)",
+              color: "#fff",
+              alignSelf: isMobile ? "stretch" : "flex-start",
+              width: isMobile ? "100%" : "auto",
+              marginTop: ".25rem",
+              transition: "opacity .15s, transform .15s",
+            }}
+            onMouseEnter={(e) => { if (status !== "sending") e.currentTarget.style.transform = "translateY(-2px)"; }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = "translateY(0)"; }}
+          >
+            {status === "sending" ? "Sending..." : "Send Message →"}
+          </button>
+        </form>
+      )}
+
+      {/* Social */}
+      <div style={{ marginTop: "clamp(2rem, 4vw, 3rem)", display: "flex", gap: "1.5rem", alignItems: "center", flexWrap: "wrap" }}>
+        <span style={{ fontFamily: "'DM Sans', sans-serif", fontSize: ".82rem", color: dark ? "rgba(255,255,255,.35)" : "#777", textTransform: "uppercase", letterSpacing: ".1em" }}>
+          Find me on
+        </span>
+        {[
+          { label: "LinkedIn", href: "https://www.linkedin.com/in/oroub-ajarmeh-86493a233" },
+          { label: "GitHub", href: "https://github.com/ajarmeh-oroub" },
+        ].map((s) => (
+          <a key={s.label} href={s.href} target="_blank" rel="noreferrer"
+            style={{ fontFamily: "'DM Sans', sans-serif", fontWeight: 600, fontSize: ".92rem", color: "#7c5cbf", textDecoration: "none", borderBottom: "1px solid rgba(124,92,191,.3)", paddingBottom: "2px" }}>
+            {s.label}
+          </a>
+        ))}
       </div>
-    </div>
+    </Section>
   );
 }
