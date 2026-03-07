@@ -4,7 +4,7 @@ import { Section, SectionHeader, Field } from "./helpers";
 import useMediaQuery from "../customhooks/useMediaQuery";
 
 export default function Contact({ dark }) {
-  const [form, setForm] = useState({ name: "", email: "", budget: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState(null);
   const [error, setError] = useState("");
   const isMobile = useMediaQuery("(max-width: 600px)");
@@ -17,10 +17,12 @@ export default function Contact({ dark }) {
     setStatus("sending");
 
     emailjs.send("service_or66nvs", "template_byn78oh", {
+      from_name: "from portfolio",
       name: form.name, email: form.email,
-      message: `Budget: ${form.budget}\n\n${form.message}`,
+      reply_to: form.email ,
+      message: `${form.message}`,
     }, "-rJ_ERf_0tM3hodn8")
-      .then(() => { setStatus("sent"); setForm({ name: "", email: "", budget: "", message: "" }); })
+      .then(() => { setStatus("sent"); setForm({ name: "", email: "", message: "" }); })
       .catch(() => setStatus("error"));
   };
 
