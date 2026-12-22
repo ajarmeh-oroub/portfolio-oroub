@@ -1,30 +1,36 @@
-import { Section, SectionHeader } from "./helpers";
+import { Section, Entry, Tag, LAYOUT, theme, fonts } from "./helpers";
 
 export default function Services({ dark, t, isRTL }) {
   const s = t.services;
-  const bodyFont  = isRTL ? "'Cairo', sans-serif" : "'DM Sans', sans-serif";
-  const titleFont = isRTL ? "'Cairo', sans-serif" : "'Playfair Display', serif";
-  const monoFont  = isRTL ? "'Cairo', sans-serif" : "'DM Mono', monospace";
+  const c = theme(dark);
+  const f = fonts(isRTL);
 
   return (
-    <Section id="services">
-      <SectionHeader label={s.label} dark={dark} isRTL={isRTL}>
-        {s.title1}<br /><span style={{ color:"#7c5cbf" }}>{s.title2}</span>
-      </SectionHeader>
+    <Section id="services" maxWidth={LAYOUT.wideMaxWidth}>
+      <Entry index="03" label={s.label} dark={dark} isRTL={isRTL}>
+        {s.title1} {s.title2}
+      </Entry>
 
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))", gap:"1.1rem" }}>
-        {s.items.map((item, i) => (
-          <div key={i}
-            style={{ padding:"1.75rem", borderRadius:"16px", border:`1px solid ${dark ? "rgba(255,255,255,.07)" : "#e2e0ec"}`, background: dark ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.75)", transition:"border-color .2s, transform .2s, box-shadow .2s" }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor="rgba(124,92,191,.4)"; e.currentTarget.style.transform="translateY(-4px)"; e.currentTarget.style.boxShadow= dark ? "0 12px 40px rgba(0,0,0,.4)" : "0 12px 40px rgba(0,0,0,.07)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor= dark ? "rgba(255,255,255,.07)" : "#e2e0ec"; e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}
-          >
-            <div style={{ fontSize:"1.75rem", marginBottom:"1rem", lineHeight:1 }}>{item.icon}</div>
-            <h3 style={{ fontFamily: titleFont, fontWeight:600, fontSize:"1.1rem", color: dark ? "#f8f8ff" : "#0a0a12", marginBottom:".6rem", lineHeight: isRTL ? 1.6 : 1.3 }}>{item.title}</h3>
-            <p style={{ fontFamily: bodyFont, fontSize:".88rem", color: dark ? "rgba(255,255,255,.52)" : "#444", lineHeight: isRTL ? 2 : 1.7, marginBottom:"1.1rem" }}>{item.desc}</p>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:"6px" }}>
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(270px, 1fr))",
+          gap: "1px",
+          background: c.line,
+          border: `1px solid ${c.line}`,
+        }}
+      >
+        {s.items.map((item) => (
+          <div key={item.title} style={{ background: c.paper, padding: "1.6rem 1.5rem", display: "flex", flexDirection: "column" }}>
+            <h3 style={{ fontFamily: f.display, fontWeight: 700, fontSize: "1.05rem", color: c.ink, marginBottom: ".6rem" }}>
+              {item.title}
+            </h3>
+            <p style={{ fontFamily: f.body, fontSize: ".92rem", color: c.inkSoft, lineHeight: isRTL ? 2 : 1.7, marginBottom: "1rem", flex: 1 }}>
+              {item.desc}
+            </p>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
               {item.tags.map((tag) => (
-                <span key={tag} style={{ fontFamily: monoFont, fontSize:".7rem", fontWeight:500, padding:"4px 10px", borderRadius:"5px", background: dark ? "rgba(124,92,191,.18)" : "#ede8fb", color: dark ? "#c4a8ff" : "#5a3d9e", border:`1px solid ${dark ? "rgba(124,92,191,.3)" : "#c9bcf0"}`, letterSpacing: isRTL ? "0" : ".04em" }}>{tag}</span>
+                <Tag key={tag} dark={dark} isRTL={isRTL}>{tag}</Tag>
               ))}
             </div>
           </div>

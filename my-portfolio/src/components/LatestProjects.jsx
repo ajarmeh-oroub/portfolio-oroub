@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Section, SectionHeader, navBtn } from "./helpers";
+import { Section, Entry, Tag, LAYOUT, theme, fonts, navBtn } from "./helpers";
 import useMediaQuery from "../customhooks/useMediaQuery";
 
 export default function LatestProjects({ dark, t, isRTL }) {
@@ -7,41 +7,64 @@ export default function LatestProjects({ dark, t, isRTL }) {
   const [slide, setSlide] = useState(0);
   const isMobile = useMediaQuery("(max-width: 640px)");
   const p = t.projects;
-  const bodyFont  = isRTL ? "'Cairo', sans-serif" : "'DM Sans', sans-serif";
-  const titleFont = isRTL ? "'Cairo', sans-serif" : "'Playfair Display', serif";
-  const monoFont  = isRTL ? "'Cairo', sans-serif" : "'DM Mono', monospace";
+  const c = theme(dark);
+  const f = fonts(isRTL);
 
-  const openModal = (proj) => { setActive(proj); setSlide(0); };
+  const openModal = (proj) => {
+    if (!proj.images && !proj.evidence) return;
+    setActive(proj);
+    setSlide(0);
+  };
   const closeModal = () => setActive(null);
 
   return (
-    <Section id="projects">
-      <SectionHeader label={p.label} dark={dark} isRTL={isRTL}>
-        {p.title1}<br /><span style={{ color:"#7c5cbf" }}>{p.title2}</span>
-      </SectionHeader>
+    <Section id="projects" maxWidth={LAYOUT.wideMaxWidth}>
+      <Entry index="04" label={p.label} dark={dark} isRTL={isRTL}>
+        {p.title1} {p.title2}
+      </Entry>
 
-      <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(min(100%,440px),1fr))", gap:"1.25rem" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: "1.5rem" }}>
         {p.items.map((proj) => (
-          <div key={proj.id}
-            style={{ borderRadius:"18px", overflow:"hidden", border:`1px solid ${dark ? "rgba(255,255,255,.07)" : "#e2e0ec"}`, background: dark ? "rgba(255,255,255,.025)" : "rgba(255,255,255,.85)", transition:"transform .2s, box-shadow .2s", cursor:"pointer", display:"flex", flexDirection:"column" }}
+          <div
+            key={proj.id}
             onClick={() => openModal(proj)}
-            onMouseEnter={(e) => { e.currentTarget.style.transform="translateY(-4px)"; e.currentTarget.style.boxShadow= dark ? "0 20px 50px rgba(0,0,0,.5)" : "0 20px 50px rgba(0,0,0,.08)"; }}
-            onMouseLeave={(e) => { e.currentTarget.style.transform="translateY(0)"; e.currentTarget.style.boxShadow="none"; }}
+            style={{
+              border: `1px solid ${c.line}`,
+              overflow: "hidden",
+              cursor: proj.images || proj.evidence ? "pointer" : "default",
+              display: "flex",
+              flexDirection: "column",
+            }}
           >
-            <div style={{ height:"200px", overflow:"hidden", background: dark ? "#1a1a2e" : "#f0f0f5", position:"relative", flexShrink:0 }}>
-              <img src={proj.images[0]} alt={`${proj.title} - ${t.a11y.projectAlt}`} style={{ width:"100%", height:"100%", objectFit:"cover", display:"block" }} />
-              <div style={{ position:"absolute", inset:0, background:"linear-gradient(to top,rgba(0,0,0,.45) 0%,transparent 55%)" }} />
-            </div>
-            <div style={{ padding:"1.4rem", display:"flex", flexDirection:"column", flex:1 }}>
-              <div style={{ fontFamily: monoFont, fontSize:".68rem", color:"#9d7fe3", textTransform: isRTL ? "none" : "uppercase", letterSpacing: isRTL ? "0" : ".12em", marginBottom:".4rem" }}>{proj.subtitle}</div>
-              <h3 style={{ fontFamily: titleFont, fontSize:"1.25rem", fontWeight:700, color: dark ? "#f8f8ff" : "#0a0a12", marginBottom:".6rem", lineHeight: isRTL ? 1.6 : 1.2 }}>{proj.title}</h3>
-              <p style={{ fontFamily: bodyFont, fontSize:".88rem", color: dark ? "rgba(255,255,255,.52)" : "#444", lineHeight: isRTL ? 2 : 1.65, marginBottom:"1rem", flex:1 }}>{proj.desc}</p>
-              <div style={{ display:"flex", flexWrap:"wrap", gap:"6px", marginBottom:"1rem" }}>
-                {proj.tech.map((tag) => (
-                  <span key={tag} style={{ fontFamily: monoFont, fontSize:".68rem", padding:"3px 10px", borderRadius:"5px", background:"rgba(124,92,191,.1)", color:"#9d7fe3" }}>{tag}</span>
+            {/* Media slot: screenshot thumbnail OR an inline evidence ledger — both
+                fixed to the same aspect ratio so every card in the grid lines up. */}
+            {proj.images ? (
+              <div style={{ width: "100%", aspectRatio: "16 / 10", flexShrink: 0, background: c.paperRaised }}>
+                <img src={proj.images[0]} alt={`${proj.title} ${t.a11y.projectAlt}`} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+              </div>
+            ) : proj.evidence ? (
+              <div style={{ width: "100%", aspectRatio: "16 / 10", flexShrink: 0, background: c.paperRaised, padding: "1.1rem 1.2rem", borderBottom: `1px solid ${c.line}`, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+                {proj.evidence.map((row) => (
+                  <div key={row.k} style={{ display: "flex", justifyContent: "space-between", gap: ".75rem", padding: ".35rem 0" }}>
+                    <span style={{ fontFamily: f.mono, fontSize: ".74rem", color: c.inkSoft }}>{row.k}</span>
+                    <span style={{ fontFamily: f.mono, fontSize: ".84rem", fontWeight: 600, color: c.stamp }}>{row.v}</span>
+                  </div>
                 ))}
               </div>
-              <span style={{ fontFamily: bodyFont, fontSize:".86rem", fontWeight:600, color:"#7c5cbf" }}>{p.viewScreenshots}</span>
+            ) : null}
+
+            <div style={{ padding: "1.25rem 1.4rem", display: "flex", flexDirection: "column", flex: 1 }}>
+              <div style={{ fontFamily: f.mono, fontSize: ".7rem", color: c.stamp, marginBottom: ".3rem" }}>{proj.subtitle}</div>
+              <h3 style={{ fontFamily: f.display, fontSize: "1.1rem", fontWeight: 700, color: c.ink, marginBottom: ".5rem" }}>{proj.title}</h3>
+              <p style={{ fontFamily: f.body, fontSize: ".9rem", color: c.inkSoft, lineHeight: isRTL ? 1.95 : 1.65, marginBottom: ".9rem", flex: 1, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{proj.desc}</p>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginBottom: proj.images || proj.evidence ? ".9rem" : 0 }}>
+                {proj.tech.map((tag) => (
+                  <Tag key={tag} dark={dark} isRTL={isRTL}>{tag}</Tag>
+                ))}
+              </div>
+              {(proj.images || proj.evidence) && (
+                <span style={{ fontFamily: f.mono, fontSize: ".8rem", fontWeight: 600, color: c.ink }}>{proj.ctaLabel || p.viewScreenshots}</span>
+              )}
             </div>
           </div>
         ))}
@@ -49,29 +72,50 @@ export default function LatestProjects({ dark, t, isRTL }) {
 
       {/* Modal */}
       {active && (
-        <div style={{ position:"fixed", inset:0, zIndex:200, background:"rgba(0,0,0,.85)", display:"flex", alignItems:"center", justifyContent:"center", padding:"1rem", backdropFilter:"blur(6px)" }} onClick={closeModal}>
-          <div style={{ background: dark ? "#13131f" : "#fff", borderRadius:"20px", maxWidth:"780px", width:"100%", maxHeight:"90vh", overflow:"auto", padding: isMobile ? "1.25rem" : "2rem", direction: isRTL ? "rtl" : "ltr" }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:"1.25rem" }}>
+        <div style={{ position: "fixed", inset: 0, zIndex: 200, background: "rgba(0,0,0,.72)", display: "flex", alignItems: "center", justifyContent: "center", padding: "1rem" }} onClick={closeModal}>
+          <div style={{ background: c.paper, border: `1px solid ${c.line}`, borderRadius: "6px", maxWidth: "740px", width: "100%", maxHeight: "90vh", overflow: "auto", padding: isMobile ? "1.25rem" : "2rem", direction: isRTL ? "rtl" : "ltr" }} onClick={(e) => e.stopPropagation()}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "1.25rem" }}>
               <div>
-                <div style={{ fontFamily: monoFont, fontSize:".68rem", color:"#9d7fe3", letterSpacing: isRTL ? "0" : ".12em", textTransform: isRTL ? "none" : "uppercase", marginBottom:".3rem" }}>{active.subtitle}</div>
-                <h3 style={{ fontFamily: titleFont, fontWeight:700, fontSize: isMobile ? "1.25rem" : "1.55rem", color: dark ? "#f8f8ff" : "#0a0a12", margin:0 }}>{active.title}</h3>
+                <div style={{ fontFamily: f.mono, fontSize: ".7rem", color: c.stamp, marginBottom: ".3rem" }}>{active.subtitle}</div>
+                <h3 style={{ fontFamily: f.display, fontWeight: 700, fontSize: isMobile ? "1.2rem" : "1.5rem", color: c.ink, margin: 0 }}>{active.title}</h3>
               </div>
-              <button onClick={closeModal} aria-label={t.a11y.closeModal} style={{ background:"none", border:"none", fontSize:"1.5rem", cursor:"pointer", color: dark ? "rgba(255,255,255,.5)" : "#555", lineHeight:1, flexShrink:0, marginInlineStart:"1rem", padding:0 }}>✕</button>
+              <button onClick={closeModal} aria-label={t.a11y.closeModal} style={{ background: "none", border: "none", fontSize: "1.4rem", cursor: "pointer", color: c.inkSoft, lineHeight: 1, flexShrink: 0, marginInlineStart: "1rem", padding: 0 }}>✕</button>
             </div>
-            <div style={{ position:"relative", marginBottom:"1rem", borderRadius:"12px", overflow:"hidden", background: dark ? "#0a0a14" : "#f0f0f5", height: isMobile ? "210px" : "370px" }}>
-              <img src={active.images[slide]} alt={`${t.a11y.slideAlt} ${slide+1}`} style={{ width:"100%", height:"100%", objectFit:"contain" }} />
-              <button onClick={(e) => { e.stopPropagation(); setSlide((s) => (s-1+active.images.length)%active.images.length); }} style={navBtn(isRTL ? "right" : "left")}>‹</button>
-              <button onClick={(e) => { e.stopPropagation(); setSlide((s) => (s+1)%active.images.length); }} style={navBtn(isRTL ? "left" : "right")}>›</button>
-              <div style={{ position:"absolute", bottom:10, right:12, fontFamily: monoFont, fontSize:".7rem", color:"rgba(255,255,255,.8)", background:"rgba(0,0,0,.5)", padding:"3px 9px", borderRadius:"20px" }}>{slide+1} / {active.images.length}</div>
-            </div>
-            <div style={{ display:"flex", gap:"5px", justifyContent:"center", marginBottom:"1.25rem", flexWrap:"wrap" }}>
-              {active.images.slice(0,12).map((_,i) => (
-                <button key={i} onClick={(e) => { e.stopPropagation(); setSlide(i); }} style={{ width: i===slide ? 20 : 7, height:7, borderRadius:4, border:"none", cursor:"pointer", transition:"width .2s", background: i===slide ? "#7c5cbf" : (dark ? "rgba(255,255,255,.2)" : "rgba(0,0,0,.14)"), padding:0, flexShrink:0 }} />
-              ))}
-            </div>
-            <div style={{ display:"flex", flexWrap:"wrap", gap:"6px" }}>
+
+            {active.images && (
+              <>
+                <div style={{ position: "relative", marginBottom: "1rem", borderRadius: "4px", overflow: "hidden", background: c.paperRaised, height: isMobile ? "210px" : "370px" }}>
+                  <img src={active.images[slide]} alt={`${t.a11y.slideAlt} ${slide + 1}`} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                  <button onClick={(e) => { e.stopPropagation(); setSlide((s) => (s - 1 + active.images.length) % active.images.length); }} style={navBtn(isRTL ? "right" : "left", c)}>‹</button>
+                  <button onClick={(e) => { e.stopPropagation(); setSlide((s) => (s + 1) % active.images.length); }} style={navBtn(isRTL ? "left" : "right", c)}>›</button>
+                  <div style={{ position: "absolute", bottom: 10, insetInlineEnd: 12, fontFamily: f.mono, fontSize: ".7rem", color: "#fff", background: "rgba(0,0,0,.55)", padding: "3px 9px", borderRadius: "3px" }}>{slide + 1} / {active.images.length}</div>
+                </div>
+                <div style={{ display: "flex", gap: "5px", justifyContent: "center", marginBottom: "1.25rem", flexWrap: "wrap" }}>
+                  {active.images.slice(0, 12).map((_, i) => (
+                    <button key={i} onClick={(e) => { e.stopPropagation(); setSlide(i); }} style={{ width: i === slide ? 18 : 7, height: 7, borderRadius: 3, border: "none", cursor: "pointer", background: i === slide ? c.stamp : c.line, padding: 0, flexShrink: 0 }} />
+                  ))}
+                </div>
+              </>
+            )}
+
+            {active.evidence && (
+              <div style={{ marginBottom: "1.25rem" }}>
+                {active.evidence.map((row) => (
+                  <div key={row.k} style={{ display: "flex", justifyContent: "space-between", padding: ".5rem 0", borderBottom: `1px solid ${c.line}` }}>
+                    <span style={{ fontFamily: f.body, fontSize: ".9rem", color: c.inkSoft }}>{row.k}</span>
+                    <span style={{ fontFamily: f.mono, fontSize: ".9rem", fontWeight: 600, color: c.stamp }}>{row.v}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {active.note && (
+              <p style={{ fontFamily: f.body, fontSize: ".92rem", color: c.inkSoft, lineHeight: isRTL ? 1.95 : 1.7, marginBottom: "1.25rem" }}>{active.note}</p>
+            )}
+
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
               {active.tech.map((tag) => (
-                <span key={tag} style={{ fontFamily: monoFont, fontSize:".72rem", padding:"4px 12px", borderRadius:"6px", background:"rgba(124,92,191,.1)", color:"#9d7fe3" }}>{tag}</span>
+                <Tag key={tag} dark={dark} isRTL={isRTL}>{tag}</Tag>
               ))}
             </div>
           </div>
