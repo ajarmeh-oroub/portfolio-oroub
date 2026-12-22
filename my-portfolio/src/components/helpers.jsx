@@ -4,12 +4,12 @@
 // evidence table) carries real information rather than decorating the page.
 
 export const LAYOUT = {
-  maxWidth: "700px",
-  // Sections built from a grid of short records (services, project cards) read
-  // as thin and list-like at 700px on a wide screen — they get the extra room.
-  // Prose sections (about, contact) keep the narrow column for a readable
-  // line length.
-  wideMaxWidth: "1040px",
+  // Every section's outer edge — all sections share this so the page reads as
+  // one consistent column on desktop instead of each block having its own
+  // width. Prose inside a section (a bio paragraph, the contact links) gets
+  // its own narrower reading measure nested inside, via proseMaxWidth.
+  maxWidth: "1040px",
+  proseMaxWidth: "640px",
   sectionPadding: "clamp(56px, 8vw, 84px) clamp(1.25rem, 5vw, 2.5rem)",
 };
 
@@ -88,7 +88,7 @@ export function Entry({ index, label, dark, isRTL, children }) {
 export function Rule({ dark }) {
   const t = theme(dark);
   return (
-    <div style={{ maxWidth: LAYOUT.wideMaxWidth, margin: "0 auto", padding: "0 clamp(1.25rem, 5vw, 2.5rem)" }}>
+    <div style={{ maxWidth: LAYOUT.maxWidth, margin: "0 auto", padding: "0 clamp(1.25rem, 5vw, 2.5rem)" }}>
       <div style={{ height: "1px", background: t.line }} />
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Section, Entry, Tag, LAYOUT, theme, fonts, navBtn } from "./helpers";
+import { Section, Entry, Tag, theme, fonts, navBtn } from "./helpers";
 import useMediaQuery from "../customhooks/useMediaQuery";
 
 export default function LatestProjects({ dark, t, isRTL }) {
@@ -18,7 +18,7 @@ export default function LatestProjects({ dark, t, isRTL }) {
   const closeModal = () => setActive(null);
 
   return (
-    <Section id="projects" maxWidth={LAYOUT.wideMaxWidth}>
+    <Section id="projects">
       <Entry index="04" label={p.label} dark={dark} isRTL={isRTL}>
         {p.title1} {p.title2}
       </Entry>

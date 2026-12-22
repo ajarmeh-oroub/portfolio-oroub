@@ -1,4 +1,4 @@
-import { Section, Entry, Tag, LAYOUT, theme, fonts } from "./helpers";
+import { Section, Entry, Tag, theme, fonts } from "./helpers";
 
 export default function Services({ dark, t, isRTL }) {
   const s = t.services;
@@ -6,7 +6,7 @@ export default function Services({ dark, t, isRTL }) {
   const f = fonts(isRTL);
 
   return (
-    <Section id="services" maxWidth={LAYOUT.wideMaxWidth}>
+    <Section id="services">
       <Entry index="03" label={s.label} dark={dark} isRTL={isRTL}>
         {s.title1} {s.title2}
       </Entry>

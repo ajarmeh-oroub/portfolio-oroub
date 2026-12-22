@@ -58,7 +58,7 @@ export default function Banner({ dark, t, isRTL }) {
           {b.title2}
         </h1>
 
-        <p style={{ fontFamily: f.body, fontSize: "clamp(1rem,2.2vw,1.15rem)", color: c.inkSoft, lineHeight: isRTL ? 2 : 1.75, maxWidth: "540px", margin: "0 0 2rem 0" }}>
+        <p style={{ fontFamily: f.body, fontSize: "clamp(1rem,2.2vw,1.15rem)", color: c.inkSoft, lineHeight: isRTL ? 2 : 1.75, maxWidth: LAYOUT.proseMaxWidth, margin: "0 0 2rem 0" }}>
           {b.description}
         </p>
 
